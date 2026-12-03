@@ -1,0 +1,23 @@
+ecommerce_etl_demo:
+  target: neon
+  outputs:
+    neon:
+      type: postgres
+      host: "{{ env_var('NEON_PG_HOST') }}"
+      port: "{{ env_var('NEON_PG_PORT', '5432') | int }}"
+      user: "{{ env_var('NEON_PG_USER') }}"
+      password: "{{ env_var('NEON_PG_PASSWORD') }}"
+      dbname: "{{ env_var('NEON_PG_DB', 'neondb') }}"
+      schema: "{{ env_var('DBT_SCHEMA', 'analytics') }}"
+      sslmode: require
+      threads: 4
+
+    local:
+      type: postgres
+      host: "{{ env_var('ETL_PG_HOST', 'localhost') }}"
+      port: "{{ env_var('ETL_PG_PORT', '5432') | int }}"
+      user: "{{ env_var('ETL_PG_USER', 'etl') }}"
+      password: "{{ env_var('ETL_PG_PASSWORD', 'etl') }}"
+      dbname: "{{ env_var('ETL_PG_DB', 'warehouse') }}"
+      schema: analytics
+      threads: 4

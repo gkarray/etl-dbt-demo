@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: Order fact table with aggregated payment totals.
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: total_amount_usd
+        tests:
+          - not_null
+
+  - name: dim_customers
+    description: Customer dimension with lifetime order count and value.
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+
+  - name: fct_daily_revenue
+    description: Daily gross revenue and order count by customer country.
+    columns:
+      - name: order_date
+        tests:
+          - not_null
+      - name: gross_revenue_usd
+        tests:
+          - not_null

@@ -1,0 +1,34 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  dbt-validate:
+    runs-on: ubuntu-latest
+    env:
+      NEON_PG_HOST: ${{ secrets.NEON_PG_HOST }}
+      NEON_PG_PORT: ${{ secrets.NEON_PG_PORT || '5432' }}
+      NEON_PG_USER: ${{ secrets.NEON_PG_USER }}
+      NEON_PG_PASSWORD: ${{ secrets.NEON_PG_PASSWORD }}
+      NEON_PG_DB: ${{ secrets.NEON_PG_DB || 'neondb' }}
+      DBT_SCHEMA: analytics_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dbt-postgres
+        run: pip install --no-cache-dir dbt-core==1.8.8 dbt-postgres==1.8.2
+      - name: Run dbt compile, run, and test against Neon
+        if: ${{ env.NEON_PG_HOST != '' }}
+        run: |
+          dbt compile --profiles-dir . --target neon
+          dbt run --profiles-dir . --target neon
+          dbt test --profiles-dir . --target neon
+      - name: Compile-only check (when Neon secrets are not set)
+        if: ${{ env.NEON_PG_HOST == '' }}
+        run: |
+          NEON_PG_HOST=localhost NEON_PG_USER=ci NEON_PG_PASSWORD=ci dbt parse --profiles-dir . --target neon
