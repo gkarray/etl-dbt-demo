@@ -15,4 +15,4 @@ select
     coalesce(p.total_amount_usd, 0.0) as total_amount_usd
 from orders o
 left join order_payments p
-    on o.order_id = p.order_id
+    on o.ordr_id = p.order_id
